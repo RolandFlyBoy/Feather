@@ -37,15 +37,7 @@
                         </div>
                         <div>
                             <dt class="text-sm text-ink-2">Status</dt>
-                            <dd>
-                                {% if tenant.status == 'active' %}
-                                <span class="admin-badge admin-badge-active">Active</span>
-                                {% elif tenant.status == 'pending' %}
-                                <span class="admin-badge admin-badge-warn">Pending</span>
-                                {% else %}
-                                <span class="admin-badge admin-badge-danger">Suspended</span>
-                                {% endif %}
-                            </dd>
+                            <dd>{% include "partials/admin/tenant_status_badge.html" %}</dd>
                         </div>
                         <div>
                             <dt class="text-sm text-ink-2">Created</dt>

@@ -95,7 +95,9 @@ class TestChartMarkup:
 
     def test_the_class_is_defined_with_dimensions(self, scaffold_project):
         project = scaffold_project(CONFIGS["single_tenant"])
-        css = (project / "static/css/app.css").read_text()
+        # The admin's styles are Feather's own, imported through the link.
+        assert "styles/admin.css" in (project / "static/css/app.css").read_text()
+        css = (project / ".feather-templates/styles/admin.css").read_text()
         assert ".admin-chart-canvas" in css
         # ECharts measures the element at init; without both it renders 0x0.
         block = css.split(".admin-chart-canvas", 1)[1].split("}", 1)[0]

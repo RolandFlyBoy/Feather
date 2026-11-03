@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 
 import click
 
+from feather.cli._templates_link import ensure_templates_link
 from feather.scaffold import render_fragment, write_project
 
 
@@ -782,6 +783,11 @@ def _create_project_files(
     }
 
     write_project(project_path, options)
+
+    # app.css imports the admin styles through .feather-templates, so a fresh
+    # project's `npm run build` needs the link before `feather dev` or
+    # `feather build` has run to create it.
+    ensure_templates_link(project_path)
 
     # Docker deployment layout (Dockerfile, compose files, Caddyfile, deploy
     # scripts, .env.example). The bodies live in _docker_templates so

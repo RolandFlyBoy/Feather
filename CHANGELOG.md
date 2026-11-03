@@ -10,6 +10,55 @@ four sections, and `pip install feather-framework==0.9.7` will not resolve.
 
 ## Unreleased
 
+## 0.9.43 (2026-11-03): Feather owns the admin's styles
+
+- **The admin shell's styles belong to Feather.** They were scaffolded into
+  `static/css/app.css`, which the project owns, while the admin markup that
+  needs them was scaffolded beside it; customise or regenerate `app.css` and
+  the markup kept classes nothing defined. They now live in
+  `feather/templates/styles/admin.css` in the installed package, and a new
+  `app.css` imports them through `.feather-templates` (the link every build
+  already uses for the framework's templates). A project overrides any of
+  them by writing the same selector in `app.css`; it can no longer delete
+  them by accident. An existing project keeps its copied rules and needs no
+  change; to switch, replace the admin section of `app.css` with
+  `@import "../../.feather-templates/styles/admin.css";` after the `ui.css`
+  import. `feather new` now creates the `.feather-templates` link as well
+  (`feather dev` and `feather build` already did), so a fresh project's
+  `npm run build` works straight away; a build without the link now fails
+  with "Can't resolve '../../.feather-templates/styles/admin.css'" instead of
+  quietly shipping CSS without the framework components' classes.
+- **Icons have a size without CSS.** Every `<svg>` in the scaffold and the
+  framework templates has `width` and `height` attributes matching its CSS
+  size. A missing rule used to leave the sidebar's feather logo, which has
+  only a `viewBox`, at its natural size: the width of the page.
+- **`feather check` warns (`admin-styles-missing`)** when templates use the
+  admin shell's classes and `app.css` neither imports Feather's admin styles
+  nor defines them.
+- **Two dark-mode regressions from 0.9.42's admin restyle.** The backdrops
+  behind the mobile drawer, the confirm dialog and the New Tenant form were
+  the ink at 60%, and the ink is near-white in dark mode, so they lit the
+  page up instead of dimming it; they are black at 45%, as `.ui-dialog`'s is.
+  And a switch that was on showed a white knob on the accent, which is
+  near-white in dark mode too; the knob is now `accent-ink` when on.
+- **`feather dev --no-vite` serves styled pages.** The scaffolded templates
+  chose between the Vite dev server and the built assets on `config.DEBUG`
+  alone, so with `--no-vite` every page pointed at a dev server that wasn't
+  running and rendered unstyled. They test `feather_vite` instead, a new
+  template variable that is true in debug unless Vite is turned off
+  (`--no-vite`, `FEATHER_VITE=0`). An existing project can make the same
+  swap in `base.html` and the pages that load scripts from
+  `localhost:5173`.
+- **Suspending a user or a tenant asks first.** The status switches on the
+  user and tenant pages posted as soon as they were flipped; they now carry
+  `hx-confirm`. The shared confirm handler in `app.js` flips a switch back
+  when the question is cancelled, since a checkbox has already changed by the
+  time it asks.
+- **The tenant page's status badge follows the switch.** Toggling a tenant
+  re-rendered only the switch; the response now also updates the badge
+  out-of-band (`partials/admin/tenant_status_badge.html`), as the user page
+  already did.
+
 ## 0.9.42 (2026-10-30): the admin takes the app's look
 
 - **The scaffolded admin takes the app's own look.** Its styles in

@@ -21,11 +21,16 @@
   // register its own).
   (function() {
     let issueRequest = null;
+    let asker = null;
 
+    // Closing without confirming is a cancel. A checkbox (a switch) has
+    // already flipped by the time it asks, so a cancel flips it back.
     function closeConfirmModal() {
       const modal = document.getElementById("confirm-modal");
       if (modal) modal.classList.add("hidden");
+      if (asker && asker.type === "checkbox") asker.checked = !asker.checked;
       issueRequest = null;
+      asker = null;
     }
 
     document.body.addEventListener("htmx:confirm", (e) => {
@@ -39,6 +44,7 @@
       e.preventDefault();
       message.textContent = e.detail.question;
       issueRequest = e.detail.issueRequest;
+      asker = e.detail.elt;
       modal.classList.remove("hidden");
     });
 
@@ -53,6 +59,7 @@
       const action = trigger.id === "confirm-button" ? "confirm" : trigger.dataset.action;
       if (action === "confirm") {
         const request = issueRequest;
+        asker = null;
         closeConfirmModal();
         if (request) request(true);
       } else if (action === "cancel") {

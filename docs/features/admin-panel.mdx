@@ -49,8 +49,21 @@ routes/pages/admin.py           # admin routes and HTMX endpoints
 services/admin_service.py       # user queries, analytics data
 templates/pages/admin/          # full page templates
 templates/partials/admin/       # HTMX response fragments
-static/css/app.css              # admin CSS classes
+static/css/app.css              # overrides for the admin's styles
 ```
+
+The admin's styles themselves (`.app-shell`, `.sidebar-*`, `.admin-*`) come from Feather,
+in `styles/admin.css` inside the installed package, which `app.css` imports:
+
+```css static/css/app.css
+@import "../../.feather-templates/styles/admin.css";
+```
+
+They live there so that editing or regenerating `app.css` can't delete a rule the admin
+templates depend on. To change one, write the same selector in `app.css`: rules there come
+after the import and win. `feather check` warns if your admin templates use these classes
+and `app.css` has neither the import nor the rules, which is what an older project with a
+rewritten `app.css` ends up with.
 
 <Steps>
   <Step title="Add a route">

@@ -308,6 +308,10 @@ class TestFrameworkClassesSurviveTheBuild:
             "only by feather/templates/components/, so Tailwind did not scan the "
             "framework templates through .feather-templates."
         )
+        assert ".sidebar-logo-icon" in css, (
+            "The admin shell's styles are missing from the built CSS: app.css "
+            "imports them from .feather-templates/styles/admin.css."
+        )
 
 
 class TestProxyHardeningKeys:

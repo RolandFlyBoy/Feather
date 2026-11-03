@@ -241,6 +241,10 @@ def setup_template_helpers(app: "Flask") -> None:
             "htmx_redirect": htmx_redirect,
             "htmx_refresh": htmx_refresh,
             "with_trigger": with_trigger,
+            # Whether pages load their CSS and JS from the Vite dev server:
+            # debug, and not `feather dev --no-vite`. Templates that tested
+            # config.DEBUG alone pointed at a dev server that wasn't running.
+            "feather_vite": app.debug and _vite_enabled(app),
         }
 
     @app.template_global()

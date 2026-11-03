@@ -386,3 +386,42 @@ class TestCli:
         vendored.mkdir(parents=True)
         (vendored / "bad.html").write_text("<script>x()</script>")
         assert rules(tmp_path) == []
+
+
+# =============================================================================
+# Admin styles
+# =============================================================================
+
+
+class TestAdminStyles:
+    """Admin markup whose styles app.css has lost renders unstyled, silently."""
+
+    SHELL = '<div class="app-shell"><svg class="sidebar-logo-icon" viewBox="0 0 72 72"></svg></div>'
+
+    def test_admin_markup_without_its_styles_is_reported(self, tmp_path):
+        make_project(tmp_path, {
+            "templates/pages/admin/base.html": self.SHELL,
+            "static/css/app.css": '@import "tailwindcss";\n.card { color: red; }\n',
+        })
+        assert rules(tmp_path, "styles") == ["admin-styles-missing"]
+
+    def test_importing_feathers_admin_styles_is_enough(self, tmp_path):
+        make_project(tmp_path, {
+            "templates/pages/admin/base.html": self.SHELL,
+            "static/css/app.css": '@import "tailwindcss";\n@import "../../.feather-templates/styles/admin.css";\n',
+        })
+        assert rules(tmp_path, "styles") == []
+
+    def test_an_older_project_with_the_rules_in_app_css_is_fine(self, tmp_path):
+        make_project(tmp_path, {
+            "templates/pages/admin/base.html": self.SHELL,
+            "static/css/app.css": ".sidebar-logo-icon { @apply h-8 w-8; }\n",
+        })
+        assert rules(tmp_path, "styles") == []
+
+    def test_a_project_without_the_admin_needs_neither(self, tmp_path):
+        make_project(tmp_path, {
+            "templates/pages/home.html": '<div class="card">x</div>',
+            "static/css/app.css": '@import "tailwindcss";\n',
+        })
+        assert rules(tmp_path, "styles") == []

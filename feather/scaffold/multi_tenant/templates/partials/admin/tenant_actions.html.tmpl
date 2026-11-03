@@ -32,6 +32,7 @@
                        class="sr-only peer"
                        {% if tenant.status == 'active' %}checked{% endif %}
                        hx-post="{{ url_for('admin.toggle_tenant_status', tenant_id=tenant.id) }}"
+                       hx-confirm="{% if tenant.status == 'active' %}Suspend {{ tenant.name }}? Its users lose access to the app.{% else %}Activate {{ tenant.name }}? Its users get access to the app again.{% endif %}"
                        hx-target="#tenant-actions"
                        hx-swap="innerHTML"
                        hx-trigger="change">

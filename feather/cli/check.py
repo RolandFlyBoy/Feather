@@ -630,6 +630,51 @@ def check_islands(root: Path) -> list:
 
 
 # =============================================================================
+# Admin styles
+# =============================================================================
+
+#: Classes the scaffolded admin shell's markup can't do without.
+ADMIN_SHELL_CLASS_RE = re.compile(r'class="[^"]*\b(?:app-shell|sidebar-logo-icon)\b')
+
+#: Feather's own admin stylesheet, as app.css imports it.
+ADMIN_STYLES_IMPORT = ".feather-templates/styles/admin.css"
+
+
+def check_admin_styles(root: Path) -> list:
+    """Admin markup whose styles app.css no longer has.
+
+    The admin templates are scaffolded into the project and their styles come
+    from Feather (styles/admin.css, imported by app.css), or, in older
+    projects, from rules copied into app.css itself. Edit or regenerate
+    app.css and both can go without anything failing: the admin just renders
+    unstyled.
+    """
+    css_path = root / "static" / "css" / "app.css"
+    if not css_path.is_file():
+        return []
+    css = css_path.read_text(encoding="utf-8", errors="replace")
+    if ADMIN_STYLES_IMPORT in css or ".sidebar-logo-icon" in css:
+        return []
+    for path in iter_files(root, "templates/**/*.html"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        match = ADMIN_SHELL_CLASS_RE.search(text)
+        if match:
+            return [
+                Finding(
+                    css_path,
+                    1,
+                    "admin-styles-missing",
+                    f"{path.relative_to(root)} uses the admin shell's classes, "
+                    "but app.css neither imports Feather's admin styles nor defines them",
+                    f'Add @import "../../{ADMIN_STYLES_IMPORT}"; after the '
+                    'ui.css import in static/css/app.css.',
+                    severity=WARNING,
+                )
+            ]
+    return []
+
+
+# =============================================================================
 # Runner
 # =============================================================================
 
@@ -640,6 +685,7 @@ CHECKS = {
     "tenancy": check_tenant_isolation,
     "imports": check_imports,
     "islands": check_islands,
+    "styles": check_admin_styles,
 }
 
 

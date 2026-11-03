@@ -91,4 +91,5 @@ def toggle_tenant_status(tenant_id: str):
 
     status = "activated" if tenant.status == "active" else "suspended"
     html = render_template("partials/admin/tenant_actions.html", tenant=tenant)
+    html += render_template("partials/admin/tenant_status_badge.html", tenant=tenant, oob=True)
     return with_toast(html, f"Tenant '{tenant.name}' has been {status}.")
