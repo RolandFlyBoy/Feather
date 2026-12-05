@@ -10,6 +10,8 @@ four sections, and `pip install feather-framework==0.9.7` will not resolve.
 
 ## Unreleased
 
+## 0.9.44 (2026-12-05): toasts stack
+
 - **Two toasts at once no longer sit on top of each other.** Every toast was
   `position: fixed` at the same spot, so an "added" toast and a "Connected"
   toast shown together overlapped. `#toast-container` now holds the place on
