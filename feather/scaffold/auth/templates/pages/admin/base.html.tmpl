@@ -173,15 +173,11 @@
 
 <!-- Confirm modal is rendered by base.html (confirm_modal component) -->
 
-<!-- Toast Container -->
-<div id="toast-container"></div>
+<!-- Toasts: base.html renders the container and the pending toast (toast.js) -->
 {% endblock %}
 
 {% block scripts %}
 {{ super() }}
-{% if pending_toast %}
-<div id="pending-toast-data" data-message="{{ pending_toast.message }}" data-type="{{ pending_toast.type }}"></div>
-{% endif %}
 {% if feather_vite %}
 <script type="module" src="http://localhost:5173/static/js/admin.js"></script>
 {% else %}

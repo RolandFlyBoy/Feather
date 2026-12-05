@@ -21,14 +21,34 @@ Types: success (green), error (red), info (blue)
 #}
 
 {% macro toast() %}
-<div id="toast-container"></div>
+<div id="toast-container" aria-live="polite"></div>
 
 <style>
-.toast {
+/* The container holds the place on screen; toasts stack inside it, newest
+   at the bottom, so two at once never overlap. */
+#toast-container {
     position: fixed;
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 32px);
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    #toast-container { width: auto; max-width: 400px; }
+}
+
+.toast {
+    pointer-events: auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 200px;
     padding: 14px 20px;
     border-radius: 8px;
     background-color: white;
@@ -36,28 +56,28 @@ Types: success (green), error (red), info (blue)
     font-weight: 500;
     font-size: 14px;
     line-height: 20px;
-    z-index: 1000;
-    animation: toastSlideUp 0.3s ease;
     text-align: center;
-    max-width: calc(100% - 32px);
-    width: calc(100% - 32px);
-    min-width: 200px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     border-left: 4px solid;
+    animation: toastSlideUp 0.3s ease;
+    transition: opacity 0.3s ease;
 }
 
-@media (min-width: 768px) {
-    .toast { max-width: 400px; width: auto; }
-}
+.toast.is-leaving { opacity: 0; }
 
 @keyframes toastSlideUp {
-    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; transition: none; }
 }
 
 .toast-success { border-left-color: #17BF63; }
 .toast-error { border-left-color: #E1245E; }
 .toast-info { border-left-color: #1DA1F2; }
+.toast-warning { border-left-color: #F5A623; }
 
 .dark .toast {
     background-color: #1f2937;

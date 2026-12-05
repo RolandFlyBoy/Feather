@@ -11,7 +11,7 @@
  *       "showToast": {"message": "Saved!", "type": "success"}
  *   })
  *
- * Types: success (green), error (red), info (blue)
+ * Types: success (green), error (red), info (blue), warning (amber)
  */
 (function() {
     function showToast(message, type, duration) {
@@ -20,6 +20,8 @@
 
         var container = document.getElementById('toast-container');
         if (!container) return;
+        // Toasts stack inside the container (components/toast.html), so
+        // several at once sit one above another.
 
         var toast = document.createElement('div');
         toast.className = 'toast toast-' + type;
@@ -27,9 +29,10 @@
         container.appendChild(toast);
 
         setTimeout(function() {
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.3s ease';
-            setTimeout(function() { toast.remove(); }, 300);
+            toast.classList.add('is-leaving');
+            toast.addEventListener('transitionend', function() { toast.remove(); }, { once: true });
+            // No transition runs with reduced motion: remove it then too.
+            if (getComputedStyle(toast).transitionDuration === '0s') toast.remove();
         }, duration);
     }
 
@@ -52,8 +55,10 @@
     // Show pending toast from server redirect (data stored in hidden div)
     document.addEventListener('DOMContentLoaded', function() {
         var el = document.getElementById('pending-toast-data');
-        if (el && window.showToast) {
-            window.showToast(el.dataset.message, el.dataset.type || 'info');
+        if (el && el.dataset.message) {
+            // Removed once shown, so nothing else shows it a second time.
+            el.remove();
+            showToast(el.dataset.message, el.dataset.type || 'info');
         }
     });
 })();

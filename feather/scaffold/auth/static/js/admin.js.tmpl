@@ -65,18 +65,6 @@
     }
   });
 
-  // Show pending toast on page load (if set by server)
-  function initPendingToast() {
-    const pendingToast = document.getElementById("pending-toast-data");
-    if (pendingToast && window.showToast) {
-      const message = pendingToast.dataset.message;
-      const type = pendingToast.dataset.type || "success";
-      if (message) {
-        window.showToast(message, type);
-      }
-    }
-  }
-
   // Handle email selection in admin tools
   function initEmailSelector() {
     document.addEventListener("click", (e) => {
@@ -137,14 +125,12 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       initMobileSidebar();
-      initPendingToast();
       initEmailSelector();
       initClickableRows();
       initTenantModal();
     });
   } else {
     initMobileSidebar();
-    initPendingToast();
     initEmailSelector();
     initClickableRows();
     initTenantModal();

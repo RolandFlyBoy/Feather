@@ -10,6 +10,24 @@ four sections, and `pip install feather-framework==0.9.7` will not resolve.
 
 ## Unreleased
 
+- **Two toasts at once no longer sit on top of each other.** Every toast was
+  `position: fixed` at the same spot, so an "added" toast and a "Connected"
+  toast shown together overlapped. `#toast-container` now holds the place on
+  screen and stacks its toasts in a column, newest at the bottom
+  (`components/toast.html`). A project that styles `.toast` itself should
+  move `position`, `bottom`, `left` and `transform` to `#toast-container` and
+  make it `display: flex; flex-direction: column`.
+- **A toast fades out with a class (`.toast.is-leaving`)** instead of inline
+  styles, and is removed when its fade ends. With reduced motion it neither
+  slides nor fades. A `warning` type joins success, error and info.
+- **The scaffolded admin pages show a redirect's toast once.** They rendered
+  a second `#toast-container` and a second `pending-toast-data`, and
+  `admin.js` showed the pending toast as well as `toast.js`, so it appeared
+  twice in the same place. `base.html` and `toast.js` now do it alone, and
+  `toast.js` removes the pending toast's data once shown. An existing project
+  can delete the toast container and `pending-toast-data` from
+  `pages/admin/base.html` and `initPendingToast` from `static/js/admin.js`.
+
 ## 0.9.43 (2026-11-03): Feather owns the admin's styles
 
 - **The admin shell's styles belong to Feather.** They were scaffolded into
